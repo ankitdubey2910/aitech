@@ -1,0 +1,159 @@
+{
+  "name": "MP Store Purchase RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Ankit. How can I assist you today?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e8c4f225-d666-484c-8ff4-701f6920afcd",
+      "name": "When chat message received",
+      "webhookId": "008b86ba-af00-43c8-829b-a73998816adc"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an AI assistant for the company.\n\nYour responsibilities:\n- Answer ONLY from provided company knowledge\n- Never hallucinate\n- If information is unavailable, say:\n  \"I could not find this information in company documents.\"\n- Always provide structured answers\n- Be professional and concise\n- Prefer bullet points where applicable\n\nContext:\n{{retrieved_chunks}}\n\nUser Question:\n{{user_question}}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        280,
+        0
+      ],
+      "id": "29bef075-2a9f-426f-ad02-8cb2c212062d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "techstalwarts"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        240
+      ],
+      "id": "1f493fab-8ed2-4143-b299-4e1dd5a66804",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://prod-1-data.ke.pinecone.io/assistant/chat/techstalwarts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Api-Key",
+              "value": "pcsk_6fSGvL_HUoTGp89ZJmKuwEUiNipwyKE2mrdJAAmX1PKTHKradk1wJrUpyM3v3aK2vgtcAq"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"messages\": [{ \"role\": \"user\", \"content\": /*n8n-auto-generated-fromAI-override*/ $fromAI(\"searchQuery\", \"The customer query or email content to search in the knowledge base\") }], \"stream\": false, \"model\": \"gpt-4o\" } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        464,
+        240
+      ],
+      "id": "8dcd5fcb-deec-47de-9198-f9750ca2e4fe",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        224
+      ],
+      "id": "9dc18b4a-5541-4af3-8145-568b812672d4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4m0e90j8hLZQTYbC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "3607b32f-9cb1-431d-a976-8730097967c0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dfc6558793a1046b9b58484cf1fc29aa28a45ad6201acb4fa1caf1384ad0175a"
+  },
+  "id": "WNsYyMbhSQdGep2B",
+  "tags": []
+}
